@@ -250,8 +250,24 @@ export default function ColorBends({
       window.addEventListener('resize', handleResize)
     }
 
+    // Reduced motion: draw one still frame (and again on resize) instead of animating
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduceMotion) {
+      const still = () => renderer.render(scene, camera)
+      ro?.disconnect()
+      ro = new ResizeObserver(() => {
+        handleResize()
+        still()
+      })
+      ro.observe(container)
+      resizeObserverRef.current = ro
+      still()
+    }
+
     const loop = () => {
+      rafRef.current = requestAnimationFrame(loop)
       const dt = clock.getDelta()
+      if (document.hidden) return // no point drawing for a background tab
       const elapsed = clock.elapsedTime
       material.uniforms.uTime.value = elapsed
       material.uniforms.uPull.value = blackHole.pull
@@ -268,9 +284,8 @@ export default function ColorBends({
       cur.lerp(tgt, amt)
       ;(material.uniforms.uPointer.value as THREE.Vector2).copy(cur)
       renderer.render(scene, camera)
-      rafRef.current = requestAnimationFrame(loop)
     }
-    rafRef.current = requestAnimationFrame(loop)
+    if (!reduceMotion) rafRef.current = requestAnimationFrame(loop)
 
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current)
@@ -352,9 +367,11 @@ export default function ColorBends({
       pointerTargetRef.current.set(x, y)
     }
 
-    container.addEventListener('pointermove', handlePointerMove)
+    // Listen on the window, not the container: the background usually sits in a
+    // pointer-events:none layer behind the page, where it would never receive events
+    window.addEventListener('pointermove', handlePointerMove, { passive: true })
     return () => {
-      container.removeEventListener('pointermove', handlePointerMove)
+      window.removeEventListener('pointermove', handlePointerMove)
     }
   }, [])
 

@@ -1,16 +1,21 @@
 'use client'
 
-import { useRef, useState, useCallback } from 'react'
+import { useEffect, useRef } from 'react'
 
 interface MagnetProps {
   children: React.ReactNode
-  padding?: number
-  strength?: number
+  padding?: number // how far (px) beyond its edges the element starts following the cursor
+  strength?: number // divisor: higher = subtler pull
   activeTransition?: string
   inactiveTransition?: string
   className?: string
 }
 
+// Wraps any element so it drifts toward the cursor once the cursor comes within `padding` px of
+// it, and eases back when the cursor leaves. Adapted from React Bits' Magnet.
+// Listens on the window (an element only gets mouse events while the cursor is over it, which
+// would make `padding` useless) and writes the transform directly, so moving the mouse never
+// re-renders React. Off for touch screens and reduced motion.
 export default function Magnet({
   children,
   padding = 100,
@@ -20,48 +25,49 @@ export default function Magnet({
   className,
 }: MagnetProps) {
   const ref = useRef<HTMLDivElement>(null)
-  const [isActive, setIsActive] = useState(false)
-  const [position, setPosition] = useState({ x: 0, y: 0 })
 
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent) => {
-      if (!ref.current) return
-      const rect = ref.current.getBoundingClientRect()
-      const centerX = rect.left + rect.width / 2
-      const centerY = rect.top + rect.height / 2
-      const distX = e.clientX - centerX
-      const distY = e.clientY - centerY
-      const dist = Math.sqrt(distX * distX + distY * distY)
-      const threshold = Math.max(rect.width, rect.height) / 2 + padding
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)')
+    let active = false
 
-      if (dist < threshold) {
-        setIsActive(true)
-        setPosition({ x: distX / strength, y: distY / strength })
-      } else {
-        setIsActive(false)
-        setPosition({ x: 0, y: 0 })
-      }
-    },
-    [padding, strength]
-  )
+    const release = () => {
+      if (!active) return
+      active = false
+      el.style.transition = inactiveTransition
+      el.style.transform = 'translate3d(0, 0, 0)'
+    }
 
-  const handleMouseLeave = useCallback(() => {
-    setIsActive(false)
-    setPosition({ x: 0, y: 0 })
-  }, [])
+    const onMove = (e: PointerEvent) => {
+      if (calm.matches) return release()
+      // Measure without our own offset, so the resting position is the reference
+      const rect = el.getBoundingClientRect()
+      const current = new DOMMatrixReadOnly(getComputedStyle(el).transform)
+      const cx = rect.left - current.m41 + rect.width / 2
+      const cy = rect.top - current.m42 + rect.height / 2
+      const dx = e.clientX - cx
+      const dy = e.clientY - cy
+      const near =
+        Math.abs(dx) < rect.width / 2 + padding && Math.abs(dy) < rect.height / 2 + padding
+      if (!near) return release()
+      active = true
+      el.style.transition = activeTransition
+      el.style.transform = `translate3d(${dx / strength}px, ${dy / strength}px, 0)`
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: true })
+    document.documentElement.addEventListener('pointerleave', release)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      document.documentElement.removeEventListener('pointerleave', release)
+    }
+  }, [padding, strength, activeTransition, inactiveTransition])
 
   return (
-    <div
-      ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className={className}
-      style={{
-        transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
-        transition: isActive ? activeTransition : inactiveTransition,
-        willChange: 'transform',
-      }}
-    >
+    // inline-block so the wrapper is only as big as what it wraps (a full-width block would make
+    // "near" start far from the element); positioned wrappers become blocks anyway
+    <div ref={ref} className={className} style={{ display: 'inline-block', willChange: 'transform' }}>
       {children}
     </div>
   )
