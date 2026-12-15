@@ -49,7 +49,7 @@ This is my personal portfolio. Instead of a static page, every section is its ow
 |---|---|---|
 | [VeritasLearn](https://github.com/rayenchatti/veritaslearn) — AI study assistant (lessons, quizzes, flashcards) | 🥇 1st Prize, IEEE ISIMa CS SBC OPSYNC Hackathon | React Native, Supabase, Groq |
 | [LifePass](https://github.com/rayenchatti/LifePass) — medical records shared through a personal QR code | 🥇 1st Prize, DevHeist (ISIMa DevOps Club) | React, Tailwind, Framer Motion |
-| [UCAR Pulse](https://github.com/rayenchatti/UCAR-Pulse) — AI platform for 30+ University of Carthage institutions | Top 5 / 30 teams, HACK4UCAR 2025 | Next.js, FastAPI, Qdrant |
+| [UCAR Pulse](https://github.com/rayenchatti/UCAR-Pulse) — AI platform for 30+ University of Carthage institutions | Top 5 / 30 teams, HACK4UCAR 2026 | Next.js, FastAPI, Qdrant |
 | [ITGate AI Assistant](https://github.com/rayenchatti/ITGate-internship) — company-grounded RAG assistant on a local LLM | Summer internship, ITGate Group | Spring Boot, FastAPI, Ollama |
 
 ## Tech stack
