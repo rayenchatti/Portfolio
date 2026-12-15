@@ -61,7 +61,7 @@ const ACHIEVEMENTS: {
     tier: 'gold',
   },
   {
-    title: 'HACK4UCAR 2025',
+    title: 'HACK4UCAR 2026',
     location: 'Tunisia',
     result: 'Top 5 / 30 Teams',
     mark: 'Top 5',
