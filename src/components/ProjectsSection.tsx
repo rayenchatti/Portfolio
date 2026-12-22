@@ -30,6 +30,7 @@ const PROJECTS: {
   mask: string
   repo: string
   demo?: string // YouTube video id
+  live?: string
 }[] = [
   {
     name: 'VeritasLearn',
@@ -72,6 +73,17 @@ const PROJECTS: {
     mask: '/projects/masks/itgate.png',
     repo: 'https://github.com/rayenchatti/ITGate-internship',
     demo: 'Bno94I8VTko',
+  },
+  {
+    name: 'Dawra',
+    description:
+      'Demo site for a fictional Tunisian restaurant: swipe through mlewis, then build and roll your own in 3D.',
+    stack: ['React', 'Three.js', 'GSAP'],
+    award: 'Concept Demo',
+    tier: 'neutral',
+    mask: '/projects/masks/dawra.png',
+    repo: 'https://github.com/rayenchatti/dawra',
+    live: 'https://dawra-mlewi.netlify.app',
   },
 ]
 
@@ -157,6 +169,17 @@ function ProjectActions({ project, onDemo }: { project: Project; onDemo: (p: Pro
           strokeWidth={2.5}
         />
       </a>
+      {project.live && (
+        <a
+          href={project.live}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-[#FF3B3B] to-[#7A0000] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(255,59,59,0.35)] transition-[transform,box-shadow] duration-300 hover:scale-105 hover:shadow-[0_0_36px_rgba(255,59,59,0.6)]"
+        >
+          <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.5} />
+          Live site
+        </a>
+      )}
       {project.demo && (
         <button
           type="button"
