@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from './useStaticLayout'
 import { Download, Eye, X } from 'lucide-react'
 import { CV, CV_UPDATED, type CvLang } from './cv'
 import { grotesk } from './fonts'
@@ -121,7 +122,7 @@ function CvOption({ lang, index }: { lang: CvLang; index: number }) {
           className="w-full origin-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
         />
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#1A1A1C] to-transparent" />
-        <span className="absolute right-3 top-3 rounded-full bg-[#141416] px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+        <span className="absolute right-3 top-3 rounded-full bg-[#141416] px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-white">
           {lang}
         </span>
       </a>
@@ -129,7 +130,7 @@ function CvOption({ lang, index }: { lang: CvLang; index: number }) {
       <div className="flex flex-col gap-4 p-5">
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-xl font-bold text-[#D7E2EA]">{cv.language}</span>
-          <span className={`${grotesk.className} text-[10px] uppercase tracking-[0.25em] text-[#D7E2EA]/40`}>PDF</span>
+          <span className={`${grotesk.className} text-xs uppercase tracking-[0.25em] text-[#D7E2EA]/80`}>PDF</span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <a

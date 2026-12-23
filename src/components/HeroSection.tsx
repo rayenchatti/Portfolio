@@ -1,10 +1,10 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { motion, useScroll, useTransform } from 'framer-motion'
+import { useReducedMotion } from './useStaticLayout'
 import { ArrowRight, Download } from 'lucide-react'
 import CvDialog from './CvDialog'
-import FadeIn from './FadeIn'
 import GlowRing from './GlowRing'
 import PortraitHead from './PortraitHead'
 
@@ -37,23 +37,21 @@ export default function HeroSection() {
 
       {/* Top bar: logo + plain nav links */}
       <div className="relative z-30 flex w-full items-center justify-between px-5 pt-6 sm:px-10 sm:pt-8 md:px-14 md:pt-10 lg:px-20 xl:px-28">
-        <FadeIn delay={0} y={0}>
-          <div className="h-8 w-3 rotate-[13deg] rounded-[1px] bg-gradient-to-b from-[#FF3B3B] to-[#8A0000] sm:h-9" />
-        </FadeIn>
-        <FadeIn delay={0.05} y={0}>
-          <nav className="flex items-center gap-6 sm:gap-9 md:gap-8 lg:gap-12">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className="group relative text-[11px] font-semibold uppercase tracking-[0.15em] text-[#8b8b93] transition-colors duration-300 hover:text-white sm:text-xs md:text-sm"
-              >
-                {item.label}
-                <span className="absolute -bottom-1.5 left-0 h-[2px] w-full origin-left scale-x-0 rounded-full bg-gradient-to-r from-[#FF3B3B] to-[#8A0000] transition-transform duration-300 ease-out group-hover:scale-x-100" />
-              </a>
-            ))}
-          </nav>
-        </FadeIn>
+        {/* Shade behind the links, for when a ribbon passes under them */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[165%] bg-gradient-to-b from-[#1A1A1A]/85 via-[#1A1A1A]/60 to-transparent" />
+        <div className="h-8 w-3 rotate-[13deg] rounded-[1px] bg-gradient-to-b from-[#FF3B3B] to-[#8A0000] sm:h-9" />
+        <nav className="-my-1.5 flex items-center gap-[clamp(0.75rem,5vw,1.5rem)] sm:gap-9 md:gap-8 lg:gap-12">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              className="group relative inline-flex min-h-11 items-center text-xs font-semibold uppercase tracking-[0.1em] sm:tracking-[0.15em] text-[#C3CDD6] transition-colors duration-300 hover:text-white sm:text-xs md:text-sm"
+            >
+              {item.label}
+              <span className="absolute bottom-1.5 left-0 h-[2px] w-full origin-left scale-x-0 rounded-full bg-gradient-to-r from-[#FF3B3B] to-[#8A0000] transition-transform duration-300 ease-out group-hover:scale-x-100" />
+            </a>
+          ))}
+        </nav>
       </div>
 
       {/* Main content: copy left, circular red-framed portrait right */}
@@ -61,16 +59,16 @@ export default function HeroSection() {
 
         {/* Left column — copy */}
         <motion.div
-          className="flex w-full max-w-lg flex-col items-start gap-4 sm:gap-5 md:w-1/2"
+          className="text-scrim flex w-full max-w-lg flex-col items-start gap-4 sm:gap-5 md:w-1/2"
           style={reduceMotion ? undefined : { y: copyY, opacity: copyOpacity }}
         >
-          <FadeIn delay={0.1} y={20}>
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#8b8b93] sm:text-sm">
+          <div className="hero-rise">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#C3CDD6] sm:text-sm">
               Portfolio
             </span>
-          </FadeIn>
+          </div>
 
-          {/* Letters rise out of a mask one by one */}
+          {/* Letters rise out of a mask one by one. CSS, not JS: the entrance starts with the first paint */}
           <h1
             aria-label={HEADING_LINES.join(' ')}
             className="font-black uppercase leading-[0.9] text-white"
@@ -79,31 +77,25 @@ export default function HeroSection() {
             {HEADING_LINES.map((line, lineIndex) => (
               <span key={line} aria-hidden className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
                 {Array.from(line).map((char, charIndex) => (
-                  <motion.span
+                  <span
                     key={charIndex}
-                    className="inline-block"
-                    initial={reduceMotion ? false : { y: '110%' }}
-                    animate={{ y: 0 }}
-                    transition={{
-                      duration: 0.8,
-                      delay: 0.25 + lineIndex * 0.15 + charIndex * 0.035,
-                      ease: [0.22, 1, 0.36, 1],
-                    }}
+                    className="hero-letter inline-block"
+                    style={{ animationDelay: `${0.05 + lineIndex * 0.1 + charIndex * 0.03}s` }}
                   >
                     {char === ' ' ? ' ' : char}
-                  </motion.span>
+                  </span>
                 ))}
               </span>
             ))}
           </h1>
 
-          <FadeIn delay={0.3} y={20}>
-            <p className="max-w-md text-sm leading-relaxed text-[#9a9aa3] sm:text-base md:text-lg">
+          <div className="hero-rise [animation-delay:0.05s]">
+            <p className="max-w-md text-sm leading-relaxed text-[#C3CDD6] sm:text-base md:text-lg">
               A software engineering student driven by AI, security, and building products that actually ship.
             </p>
-          </FadeIn>
+          </div>
 
-          <FadeIn delay={0.4} y={20} className="mt-2 flex flex-wrap items-center gap-x-8 gap-y-4 sm:mt-3">
+          <div className="hero-rise mt-2 flex flex-wrap items-center gap-x-8 gap-y-4 [animation-delay:0.1s] sm:mt-3">
             <button
               onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
               className="group flex cursor-pointer items-center gap-4"
@@ -127,12 +119,12 @@ export default function HeroSection() {
               </span>
               <span className="text-sm font-bold text-white sm:text-base">Download CV</span>
             </button>
-          </FadeIn>
+          </div>
         </motion.div>
 
         {/* Right column — circular red-framed portrait */}
         <div className="relative flex w-full items-center justify-center md:w-1/2">
-          <FadeIn delay={0.15} y={0} className="relative flex items-center justify-center">
+          <div className="hero-settle relative flex items-center justify-center">
             {/* Ambient halo blending into the animated background behind it */}
             <div
               className="absolute h-[min(44vh,92vw)] w-[min(44vh,92vw)] rounded-full md:h-[min(70vh,40rem)] md:w-[min(70vh,40rem)] opacity-60 blur-[70px] mix-blend-screen"
@@ -184,11 +176,11 @@ export default function HeroSection() {
               >
                 {/* Box locked to the image's aspect ratio, so the WebGL portrait lines up with it */}
                 <div className="absolute bottom-0 left-1/2 aspect-[528/472] h-[92%] -translate-x-1/2">
-                  <PortraitHead src="/head-removebg-preview.png" alt="Rayen Chatti portrait" />
+                  <PortraitHead src="/portrait.webp" alt="Rayen Chatti portrait" />
                 </div>
               </div>
             </motion.div>
-          </FadeIn>
+          </div>
         </div>
       </div>
       <CvDialog open={cvOpen} onClose={() => setCvOpen(false)} />

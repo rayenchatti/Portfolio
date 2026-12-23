@@ -130,9 +130,21 @@ function Billboard({ children }: { children: React.ReactNode }) {
   return <group ref={group}>{children}</group>
 }
 
+// Projects a label like drei does, then keeps its whole width inside the canvas (phones cut it off)
+const labelPoint = new THREE.Vector3()
+const EDGE = 8
+function keepOnScreen(el: THREE.Object3D, camera: THREE.Camera, size: { width: number; height: number }, label: HTMLElement | null) {
+  labelPoint.setFromMatrixPosition(el.matrixWorld).project(camera)
+  const x = (labelPoint.x * 0.5 + 0.5) * size.width
+  const y = (-labelPoint.y * 0.5 + 0.5) * size.height
+  const half = (label?.offsetWidth ?? 0) / 2 + EDGE
+  return [Math.min(Math.max(x, half), size.width - half), y]
+}
+
 /* ── One orbit per category; the lit one spins and shows its skills ── */
 function Orbit({ index, tags, lit }: { index: number; tags: string[]; lit: boolean }) {
   const spin = useRef<THREE.Group>(null)
+  const labels = useRef<(HTMLSpanElement | null)[]>([])
 
   useFrame((_, dt) => {
     if (!spin.current) return
@@ -168,11 +180,15 @@ function Orbit({ index, tags, lit }: { index: number; tags: string[]; lit: boole
               {lit && (
                 <Html
                   center
+                  calculatePosition={(el, camera, size) => keepOnScreen(el, camera, size, labels.current[k])}
                   position={[x * 0.16, y * 0.16, 0]}
                   zIndexRange={[20, 0]}
                   style={{ pointerEvents: 'none' }}
                 >
                   <motion.span
+                    ref={(node) => {
+                      labels.current[k] = node
+                    }}
                     initial={{ opacity: 0, y: 8, filter: 'blur(6px)' }}
                     animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                     transition={{ delay: 0.08 + k * 0.07, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}

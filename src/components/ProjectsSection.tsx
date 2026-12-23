@@ -7,11 +7,11 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
-  useReducedMotion,
   useScroll,
   useTransform,
   type MotionValue,
 } from 'framer-motion'
+import { useReducedMotion } from './useStaticLayout'
 import { ArrowUpRight, Award, CodeXml, Medal, Play, Trophy, X, type LucideIcon } from 'lucide-react'
 import FadeIn from './FadeIn'
 import { range } from './portalTimeline'
@@ -93,7 +93,7 @@ type Project = (typeof PROJECTS)[number]
 const TIER_STYLE: Record<Tier, { color: string; icon: LucideIcon }> = {
   gold: { color: '#F5C451', icon: Trophy },
   silver: { color: '#C9D3DD', icon: Medal },
-  neutral: { color: '#9a9aa3', icon: Award },
+  neutral: { color: '#B9C4CE', icon: Award },
 }
 
 const maskStyle = (url: string): React.CSSProperties => ({
@@ -160,7 +160,7 @@ function ProjectActions({ project, onDemo }: { project: Project; onDemo: (p: Pro
         href={project.repo}
         target="_blank"
         rel="noopener noreferrer"
-        className="group/btn inline-flex items-center gap-2 rounded-full border border-[#D7E2EA]/25 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#D7E2EA] transition-colors duration-300 hover:border-[#FF3B3B]/60 hover:bg-[#FF3B3B]/10"
+        className="group/btn inline-flex min-h-11 items-center gap-2 rounded-full border border-[#D7E2EA]/25 bg-[#161415]/60 px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#D7E2EA] transition-colors duration-300 hover:border-[#FF3B3B]/60 hover:bg-[#FF3B3B]/10"
       >
         <CodeXml className="h-4 w-4" strokeWidth={2.25} />
         View code
@@ -174,7 +174,7 @@ function ProjectActions({ project, onDemo }: { project: Project; onDemo: (p: Pro
           href={project.live}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-[#FF3B3B] to-[#7A0000] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(255,59,59,0.35)] transition-[transform,box-shadow] duration-300 hover:scale-105 hover:shadow-[0_0_36px_rgba(255,59,59,0.6)]"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gradient-to-br from-[#FF3B3B] to-[#7A0000] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(255,59,59,0.35)] transition-[transform,box-shadow] duration-300 hover:scale-105 hover:shadow-[0_0_36px_rgba(255,59,59,0.6)]"
         >
           <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.5} />
           Live site
@@ -184,7 +184,7 @@ function ProjectActions({ project, onDemo }: { project: Project; onDemo: (p: Pro
         <button
           type="button"
           onClick={() => onDemo(project)}
-          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-[#FF3B3B] to-[#7A0000] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(255,59,59,0.35)] transition-[transform,box-shadow] duration-300 hover:scale-105 hover:shadow-[0_0_36px_rgba(255,59,59,0.6)]"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gradient-to-br from-[#FF3B3B] to-[#7A0000] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_24px_rgba(255,59,59,0.35)] transition-[transform,box-shadow] duration-300 hover:scale-105 hover:shadow-[0_0_36px_rgba(255,59,59,0.6)]"
         >
           <Play className="h-3.5 w-3.5 fill-current" strokeWidth={2.25} />
           Watch demo
@@ -198,7 +198,7 @@ function AwardBadge({ project }: { project: Project }) {
   const { color, icon: Icon } = TIER_STYLE[project.tier]
   return (
     <span
-      className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-wider sm:text-xs"
+      className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-wider sm:text-xs"
       style={{ color, borderColor: `${color}55`, background: `${color}14` }}
     >
       <Icon className="h-3.5 w-3.5" strokeWidth={2.25} />
@@ -213,7 +213,7 @@ function StackList({ stack }: { stack: string[] }) {
       {stack.map((tech) => (
         <li
           key={tech}
-          className="rounded-full border border-[#D7E2EA]/12 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#D7E2EA]/60"
+          className="rounded-full border border-[#D7E2EA]/12 px-2.5 py-1 font-mono text-xs uppercase tracking-wider text-[#D7E2EA]/80"
         >
           {tech}
         </li>
@@ -493,9 +493,10 @@ function ForgeProject({
         </div>
 
         {/* Details */}
-        <div className="flex flex-col items-center gap-3 text-center sm:gap-4 lg:items-start lg:text-left">
+        <div className="relative isolate flex flex-col items-center gap-3 text-center sm:gap-4 lg:justify-self-start lg:items-start lg:text-left">
+          <motion.div aria-hidden className="scrim-fill" style={{ opacity: markOpacity }} />
           <Reveal progress={progress} at={detail(0)} out={out}>
-            <p className={`${grotesk.className} text-[10px] uppercase tracking-[0.45em] text-[#D7E2EA]/50 sm:text-xs`}>
+            <p className={`${grotesk.className} text-xs uppercase tracking-[0.45em] text-[#D7E2EA]/80 sm:text-xs`}>
               Project — {n} / {String(COUNT).padStart(2, '0')}
             </p>
           </Reveal>
@@ -511,7 +512,7 @@ function ForgeProject({
             </h3>
           </Reveal>
           <Reveal progress={progress} at={detail(3)} out={out}>
-            <p className="max-w-[46ch] text-sm leading-relaxed text-[#D7E2EA]/65 sm:text-base">{project.description}</p>
+            <p className="max-w-[46ch] text-sm leading-relaxed text-[#D7E2EA]/80 sm:text-base">{project.description}</p>
           </Reveal>
           <Reveal progress={progress} at={detail(4)} out={out}>
             <StackList stack={project.stack} />
@@ -552,7 +553,7 @@ function RailTick({
       type="button"
       onClick={() => onJump(index)}
       aria-label={`Go to ${PROJECTS[index].name}`}
-      className="flex h-4 w-12 items-center justify-end"
+      className="flex h-6 w-12 items-center justify-end"
     >
       <motion.span
         style={{ opacity, scaleX, background: color, boxShadow: `0 0 10px ${color}` }}
@@ -618,12 +619,12 @@ function ForgeStory({ onDemo }: { onDemo: (p: Project) => void }) {
           style={{ opacity: hudOpacity }}
           className="pointer-events-none absolute inset-x-5 bottom-6 flex items-end justify-between sm:inset-x-10 sm:bottom-10"
         >
-          <p className="font-mono text-xs tracking-[0.2em] text-[#D7E2EA]/50">
+          <p className="font-mono text-xs tracking-[0.2em] text-[#D7E2EA]/80">
             <motion.span className="text-2xl font-bold text-[#D7E2EA] sm:text-3xl">{counter}</motion.span>
             {' / '}
             {String(COUNT).padStart(2, '0')}
           </p>
-          <div className="pointer-events-auto flex flex-col items-end gap-1">
+          <div className="pointer-events-auto flex flex-col items-end">
             {PROJECTS.map((project, i) => (
               <RailTick key={project.name} index={i} progress={progress} onJump={jumpTo} />
             ))}
@@ -703,7 +704,7 @@ function ProjectCard({ project, index, onDemo }: { project: Project; index: numb
 
       <div className="relative flex flex-1 flex-col gap-3 border-t border-[#D7E2EA]/10 p-5 sm:p-6">
         <h3 className="text-lg font-bold uppercase leading-tight text-[#D7E2EA] sm:text-xl">{project.name}</h3>
-        <p className="text-sm leading-relaxed text-[#D7E2EA]/55">{project.description}</p>
+        <p className="text-sm leading-relaxed text-[#D7E2EA]/80">{project.description}</p>
         <div className="pt-1">
           <StackList stack={project.stack} />
         </div>

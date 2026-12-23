@@ -7,11 +7,12 @@ import {
   useInView,
   useMotionValueEvent,
   useMotionTemplate,
-  useReducedMotion,
   useScroll,
   useTransform,
   type MotionValue,
 } from 'framer-motion'
+import SceneBoundary from './SceneBoundary'
+import { useReducedMotion, useStaticLayout } from './useStaticLayout'
 import { Award, MapPin, Medal, Trophy, type LucideIcon } from 'lucide-react'
 import RevealHeading from './RevealHeading'
 import {
@@ -93,7 +94,7 @@ const TIER_STYLE: Record<Tier, { color: string; icon: LucideIcon }> = {
   gold: { color: '#F5C451', icon: Trophy },
   silver: { color: '#C9D3DD', icon: Medal },
   bronze: { color: '#D08A4E', icon: Medal },
-  neutral: { color: '#9a9aa3', icon: Award },
+  neutral: { color: '#B9C4CE', icon: Award },
 }
 
 /* ── One milestone: node on the line + card sliding in from its side ── */
@@ -184,7 +185,7 @@ function Milestone({ item, index }: { item: (typeof ACHIEVEMENTS)[number]; index
             {item.title}
           </h3>
 
-          <p className="flex items-center gap-1.5 text-sm text-[#D7E2EA]/55">
+          <p className="flex items-center gap-1.5 text-sm text-[#D7E2EA]/80">
             <MapPin className="h-3.5 w-3.5" strokeWidth={2} />
             {item.location}
             <span className="text-[#D7E2EA]/25">·</span>
@@ -192,7 +193,7 @@ function Milestone({ item, index }: { item: (typeof ACHIEVEMENTS)[number]; index
           </p>
 
           <div className="mt-2 flex items-center justify-between border-t border-[#D7E2EA]/10 pt-4">
-            <span className="text-xs uppercase tracking-[0.18em] text-[#D7E2EA]/45">Project</span>
+            <span className="text-xs uppercase tracking-[0.18em] text-[#D7E2EA]/80">Project</span>
             <span className="flex items-center gap-2 text-sm font-semibold text-[#D7E2EA]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#FF3B3B] shadow-[0_0_8px_rgba(255,59,59,0.9)]" />
               {item.project}
@@ -422,7 +423,7 @@ function PortalCard({
       <div className="relative flex flex-col items-start px-2 sm:pl-[10%]">
         <motion.p
           style={{ scale: nearScale }}
-          className={`${grotesk.className} mb-3 origin-left text-[10px] uppercase tracking-[0.45em] text-[#D7E2EA]/50 sm:mb-5 sm:text-xs`}
+          className={`${grotesk.className} mb-3 origin-left text-xs uppercase tracking-[0.45em] text-[#D7E2EA]/80 sm:mb-5 sm:text-xs`}
         >
           Achievement — {n} / {total}
         </motion.p>
@@ -543,7 +544,9 @@ function PortalStory() {
         </div>
 
         <motion.div style={{ opacity: sceneOpacity }} className="absolute inset-0">
-          <PortalScene progress={progress} active={active} gateColors={GATE_COLORS} />
+          <SceneBoundary>
+            <PortalScene progress={progress} active={active} gateColors={GATE_COLORS} />
+          </SceneBoundary>
         </motion.div>
 
         {/* Flash as we break through */}
@@ -568,7 +571,7 @@ function PortalStory() {
           style={{ opacity: hudOpacity }}
           className="pointer-events-none absolute inset-x-5 bottom-6 flex items-end justify-between sm:inset-x-10 sm:bottom-10"
         >
-          <p className="font-mono text-xs tracking-[0.2em] text-[#D7E2EA]/50">
+          <p className="font-mono text-xs tracking-[0.2em] text-[#D7E2EA]/80">
             <motion.span className="text-2xl font-bold text-[#D7E2EA] sm:text-3xl">{counter}</motion.span>
             {' / '}
             {String(ACHIEVEMENT_COUNT).padStart(2, '0')}
@@ -589,8 +592,8 @@ function PortalStory() {
 }
 
 export default function AchievementsSection() {
-  const reduceMotion = useReducedMotion()
-  return reduceMotion ? (
+  const staticLayout = useStaticLayout()
+  return staticLayout ? (
     <AchievementsTimeline />
   ) : (
     <section id="achievements" className="relative z-10 w-full scroll-mt-10 text-[#D7E2EA]">

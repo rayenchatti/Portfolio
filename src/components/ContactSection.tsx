@@ -4,11 +4,11 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import {
   motion,
   useMotionValueEvent,
-  useReducedMotion,
   useScroll,
   useTransform,
   type MotionValue,
 } from 'framer-motion'
+import { useReducedMotion } from './useStaticLayout'
 import { ArrowUp, ArrowUpRight, Check, Copy, Download, FileText, Mail, MapPin, Phone } from 'lucide-react'
 import CvDialog from './CvDialog'
 import ContactForm from './ContactForm'
@@ -159,7 +159,7 @@ type CardIcon = React.ComponentType<{ className?: string; strokeWidth?: number }
 // Spaced label with a sparkle — the same typography as the skills and achievements scenes
 function CardLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className={`${grotesk.className} flex items-center gap-2 text-[10px] uppercase tracking-[0.35em] text-[#D7E2EA]/45 sm:text-[11px]`}>
+    <span className={`${grotesk.className} flex items-center gap-2 text-xs uppercase tracking-[0.35em] text-[#D7E2EA]/80`}>
       <Sparkle className="h-2.5 w-2.5 text-[#FF3B3B]" />
       {children}
     </span>
@@ -179,7 +179,7 @@ function Badge({ icon: Icon }: { icon: CardIcon }) {
 function CornerArrow({ icon: Icon = ArrowUpRight }: { icon?: CardIcon }) {
   return (
     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#D7E2EA]/15 transition-all duration-500 group-hover:rotate-45 group-hover:border-[#FF3B3B]/60">
-      <Icon className="h-4 w-4 text-[#D7E2EA]/70 transition-colors group-hover:text-white" strokeWidth={2} />
+      <Icon className="h-4 w-4 text-[#D7E2EA]/80 transition-colors group-hover:text-white" strokeWidth={2} />
     </span>
   )
 }
@@ -294,7 +294,7 @@ function CopyEmailButton() {
       type="button"
       onClick={copy}
       aria-label={copied ? 'Email copied' : 'Copy email address'}
-      className="relative z-10 flex h-9 items-center gap-1.5 rounded-full border border-[#D7E2EA]/15 px-3 text-xs font-semibold uppercase tracking-wider text-[#D7E2EA]/70 transition-colors duration-300 hover:border-[#FF3B3B]/50 hover:text-white"
+      className="relative z-10 flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-[#D7E2EA]/15 px-3 text-xs font-semibold uppercase tracking-wider text-[#D7E2EA]/80 transition-colors duration-300 hover:border-[#FF3B3B]/50 hover:text-white"
     >
       {copied ? <Check className="h-3.5 w-3.5 text-[#FF3B3B]" /> : <Copy className="h-3.5 w-3.5" />}
       <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy'}</span>
@@ -368,7 +368,7 @@ function ContactCards({ onOpenCv, time }: { onOpenCv: () => void; time: string }
               <CardLabel>Location</CardLabel>
               <span className="truncate text-[15px] font-semibold text-[#D7E2EA] sm:text-lg">Mahdia, Tunisia</span>
               {time && (
-                <span className={`${grotesk.className} text-[10px] uppercase tracking-[0.3em] text-[#D7E2EA]/50 sm:hidden`}>
+                <span className={`${grotesk.className} text-xs uppercase tracking-[0.3em] text-[#D7E2EA]/80 sm:hidden`}>
                   {time} local
                 </span>
               )}
@@ -376,7 +376,7 @@ function ContactCards({ onOpenCv, time }: { onOpenCv: () => void; time: string }
           </div>
           {time && (
             <span
-              className={`${grotesk.className} hidden shrink-0 items-center gap-2 text-xs uppercase tracking-[0.3em] text-[#D7E2EA]/60 sm:flex sm:text-sm`}
+              className={`${grotesk.className} hidden shrink-0 items-center gap-2 text-xs uppercase tracking-[0.3em] text-[#D7E2EA]/80 sm:flex sm:text-sm`}
             >
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF3B3B] opacity-60 motion-reduce:hidden" />
@@ -430,9 +430,9 @@ export default function ContactSection() {
     >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-14 sm:gap-20">
         <div className="flex flex-col gap-6">
-          <span className="eyebrow-label">Get In Touch</span>
+          <span className="eyebrow-label text-scrim w-fit">Get In Touch</span>
           <ScrubHeadline />
-          <p className="max-w-xl text-base leading-relaxed text-[#9a9aa3] sm:text-lg">
+          <p className="text-scrim max-w-xl text-base leading-relaxed text-[#C3CDD6] sm:text-lg">
             Open for software engineering opportunities, AI integrations, cybersecurity challenges, and innovative
             projects. Feel free to reach out directly!
           </p>
@@ -449,13 +449,13 @@ export default function ContactSection() {
 
       {/* Bottom bar */}
       <div
-        className={`${grotesk.className} mx-auto mt-10 flex w-full max-w-6xl items-center justify-between gap-4 border-t border-[#D7E2EA]/10 pt-6 text-xs text-[#D7E2EA]/45 sm:mt-14`}
+        className={`${grotesk.className} mx-auto mt-10 flex w-full max-w-6xl items-center justify-between gap-4 border-t border-[#D7E2EA]/10 pt-6 text-xs text-[#D7E2EA]/80 sm:mt-14`}
       >
         <span>© {new Date().getFullYear()} Rayen Chatti. All rights reserved.</span>
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })}
-          className="group flex shrink-0 items-center gap-2 whitespace-nowrap uppercase tracking-wider transition-colors hover:text-white"
+          className="group flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap uppercase tracking-wider transition-colors hover:text-white"
         >
           Back to top
           <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#D7E2EA]/15 transition-colors group-hover:border-[#FF3B3B] group-hover:bg-[#FF3B3B]">

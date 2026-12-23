@@ -33,9 +33,69 @@ body {
 
 /* ── Eyebrow Label ─────────────────────────────────── */
 .eyebrow-label {
-  font-size: clamp(0.7rem, 1vw, 0.85rem);
+  font-size: clamp(0.75rem, 1vw, 0.875rem);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.25em;
-  color: rgba(215, 226, 234, 0.5);
+  color: rgba(215, 226, 234, 0.85);
+}
+
+/* ── Text scrim ────────────────────────────────────── */
+/* A soft patch of the page colour behind copy: invisible on the page itself, it only dims
+   the bright ribbons where they pass under text.
+   In the components layer, so an `absolute` utility on the same element still wins. */
+@layer components {
+  .text-scrim {
+    position: relative;
+    isolation: isolate;
+  }
+  .text-scrim::before,
+  .scrim-fill {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 2rem;
+    background: rgba(26, 26, 26, 0.72);
+    box-shadow: 0 0 2.5rem 2.25rem rgba(26, 26, 26, 0.72);
+  }
+  @media (width >= 48rem) {
+    .text-scrim::before,
+    .scrim-fill {
+      inset: 1.5rem;
+      border-radius: 5rem;
+      background: rgba(26, 26, 26, 0.64);
+      box-shadow: 0 0 6rem 5rem rgba(26, 26, 26, 0.64);
+    }
+  }
+}
+
+/* ── Hero entrance ─────────────────────────────────── */
+/* Movement only, never opacity: everything is readable from the very first paint */
+@keyframes hero-rise {
+  from {
+    transform: translateY(1rem);
+  }
+}
+@keyframes hero-letter {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes hero-settle {
+  from {
+    transform: scale(0.95);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise {
+    animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .hero-letter {
+    animation: hero-letter 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .hero-settle {
+    animation: hero-settle 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
 }

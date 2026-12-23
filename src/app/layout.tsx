@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Kanit } from 'next/font/google'
 import './globals.css'
 import ColorBends from '@/components/ColorBends'
+import MotionPreferences from '@/components/MotionPreferences'
 import { PERSON_JSON_LD, SITE_URL } from './site'
 
 const kanit = Kanit({
@@ -68,7 +69,9 @@ export default function RootLayout({
             transparent
           />
         </div>
-        <div className="relative z-10">{children}</div>
+        <div className="relative z-10">
+          <MotionPreferences>{children}</MotionPreferences>
+        </div>
       </body>
     </html>
   )

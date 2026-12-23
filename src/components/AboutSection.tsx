@@ -6,11 +6,12 @@ import {
   motion,
   useInView,
   useMotionTemplate,
-  useReducedMotion,
   useScroll,
   useTransform,
   type MotionValue,
 } from 'framer-motion'
+import SceneBoundary from './SceneBoundary'
+import { useStaticLayout, useWebGL } from './useStaticLayout'
 import FadeIn from './FadeIn'
 import CountUp from './CountUp'
 
@@ -92,9 +93,43 @@ function ScrubCaption({ beat, progress }: { beat: (typeof BIO_BEATS)[number]; pr
   )
 }
 
+/* ── Fallback for reduced motion or no WebGL: a still laptop (if it can be drawn) and the whole bio ── */
+function DeskStill() {
+  const ref = useRef<HTMLDivElement>(null)
+  const webgl = useWebGL()
+  const active = useInView(ref, { margin: '200px' })
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+
+  return (
+    <div ref={ref} className="flex w-full flex-col items-center gap-10 px-5 pb-10 pt-24 sm:px-8 md:px-10">
+      <div className="flex flex-col items-center gap-3">
+        <span className="eyebrow-label">Who I Am</span>
+        <h2
+          className="hero-heading text-center font-black uppercase leading-none tracking-tight"
+          style={{ fontSize: 'clamp(2.25rem, 8vw, 100px)' }}
+        >
+          About me
+        </h2>
+      </div>
+      {webgl && (
+        <div className="relative aspect-[16/10] w-full max-w-4xl">
+          <SceneBoundary>
+            <DeskScene progress={scrollYProgress} active={active} reduceMotion />
+          </SceneBoundary>
+        </div>
+      )}
+      <p
+        className="max-w-3xl text-center font-medium leading-relaxed text-[#D7E2EA]"
+        style={{ fontSize: 'clamp(1rem, 2vw, 1.35rem)' }}
+      >
+        {BIO_BEATS.map((beat) => beat.text).join(' ')}
+      </p>
+    </div>
+  )
+}
+
 function DeskStory() {
   const ref = useRef<HTMLDivElement>(null)
-  const reduceMotion = useReducedMotion() ?? false
   const active = useInView(ref, { margin: '200px' })
 
   // 0 when the pinned scene locks in, 1 when it releases
@@ -104,31 +139,6 @@ function DeskStory() {
   const titleOpacity = useTransform(scrollYProgress, (v) => 1 - Math.min(v / 0.18, 1))
   const titleScale = useTransform(scrollYProgress, [0, 0.18], [1, 1.12])
   const hintOpacity = useTransform(scrollYProgress, (v) => 1 - Math.min(v / 0.05, 1))
-
-  if (reduceMotion) {
-    return (
-      <div ref={ref} className="flex w-full flex-col items-center gap-10 px-5 pb-10 pt-24 sm:px-8 md:px-10">
-        <div className="flex flex-col items-center gap-3">
-          <span className="eyebrow-label">Who I Am</span>
-          <h2
-            className="hero-heading text-center font-black uppercase leading-none tracking-tight"
-            style={{ fontSize: 'clamp(2.25rem, 8vw, 100px)' }}
-          >
-            About me
-          </h2>
-        </div>
-        <div className="relative aspect-[16/10] w-full max-w-4xl">
-          <DeskScene progress={scrollYProgress} active={active} reduceMotion />
-        </div>
-        <p
-          className="max-w-3xl text-center font-medium leading-relaxed text-[#D7E2EA]"
-          style={{ fontSize: 'clamp(1rem, 2vw, 1.35rem)' }}
-        >
-          {BIO_BEATS.map((beat) => beat.text).join(' ')}
-        </p>
-      </div>
-    )
-  }
 
   return (
     <div ref={ref} className="relative h-[400dvh] w-full">
@@ -153,7 +163,9 @@ function DeskStory() {
           </h2>
         </motion.div>
 
-        <DeskScene progress={scrollYProgress} active={active} reduceMotion={false} />
+        <SceneBoundary>
+          <DeskScene progress={scrollYProgress} active={active} reduceMotion={false} />
+        </SceneBoundary>
 
         {/* Captions over the scene */}
         <div
@@ -177,9 +189,10 @@ function DeskStory() {
 }
 
 export default function AboutSection() {
+  const staticLayout = useStaticLayout()
   return (
     <section id="about" className="relative w-full scroll-mt-10">
-      <DeskStory />
+      {staticLayout ? <DeskStill /> : <DeskStory />}
 
       {/* Stats Grid */}
       <div className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8 md:px-10">
@@ -194,7 +207,7 @@ export default function AboutSection() {
                   value={stat.value}
                   className="font-black text-2xl sm:text-3xl md:text-4xl lg:text-5xl uppercase mb-1 text-[#FF3B3B]"
                 />
-                <span className="text-[#D7E2EA]/70 text-xs sm:text-sm uppercase tracking-wider font-light">
+                <span className="text-[#D7E2EA]/80 text-xs sm:text-sm uppercase tracking-wider font-light">
                   {stat.label}
                 </span>
               </div>

@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
+import { useReducedMotion } from './useStaticLayout'
 import { Check, Loader2, Send, X } from 'lucide-react'
 import Sparkle from './Sparkle'
 import { grotesk } from './fonts'
@@ -24,7 +25,7 @@ function FieldLabel({ htmlFor, children }: { htmlFor: string; children: React.Re
   return (
     <label
       htmlFor={htmlFor}
-      className={`${grotesk.className} flex items-center gap-2 text-[10px] uppercase tracking-[0.35em] text-[#D7E2EA]/45 sm:text-[11px]`}
+      className={`${grotesk.className} flex items-center gap-2 text-xs uppercase tracking-[0.35em] text-[#D7E2EA]/80`}
     >
       <Sparkle className="h-2.5 w-2.5 text-[#FF3B3B]" />
       {children}
@@ -151,7 +152,7 @@ export default function ContactForm({ open, onClose, email }: { open: boolean; o
 
               {done ? (
                 <div className="flex flex-col items-start gap-6">
-                  <p className="max-w-md text-base leading-relaxed text-[#9a9aa3] sm:text-lg">
+                  <p className="max-w-md text-base leading-relaxed text-[#C3CDD6] sm:text-lg">
                     Thanks{sender.name ? `, ${sender.name}` : ''} — I&apos;ll reply to {sender.email} soon.
                   </p>
                   <button
@@ -165,13 +166,13 @@ export default function ContactForm({ open, onClose, email }: { open: boolean; o
                 </div>
               ) : (
                 <form onSubmit={submit} className="flex flex-col gap-7">
-                  <p className="-mt-3 max-w-md text-sm leading-relaxed text-[#9a9aa3] sm:text-base">
+                  <p className="-mt-3 max-w-md text-sm leading-relaxed text-[#C3CDD6] sm:text-base">
                     Tell me what you have in mind — an opportunity, a project or just an idea.
                   </p>
 
                   {/* Topic — the same chips as the project tech tags */}
                   <fieldset className="flex flex-col gap-3">
-                    <legend className={`${grotesk.className} mb-3 flex items-center gap-2 text-[10px] uppercase tracking-[0.35em] text-[#D7E2EA]/45 sm:text-[11px]`}>
+                    <legend className={`${grotesk.className} mb-3 flex items-center gap-2 text-xs uppercase tracking-[0.35em] text-[#D7E2EA]/80`}>
                       <Sparkle className="h-2.5 w-2.5 text-[#FF3B3B]" />
                       What is it about?
                     </legend>
@@ -182,10 +183,10 @@ export default function ContactForm({ open, onClose, email }: { open: boolean; o
                           type="button"
                           aria-pressed={topic === t}
                           onClick={() => setTopic(t)}
-                          className={`rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider transition-colors duration-300 ${
+                          className={`min-h-11 rounded-full border px-4 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors duration-300 ${
                             topic === t
                               ? 'border-[#FF3B3B] bg-[#FF3B3B] text-white'
-                              : 'border-[#D7E2EA]/15 text-[#D7E2EA]/60 hover:border-[#FF3B3B]/50 hover:text-white'
+                              : 'border-[#D7E2EA]/15 text-[#D7E2EA]/80 hover:border-[#FF3B3B]/50 hover:text-white'
                           }`}
                         >
                           {t}
@@ -246,7 +247,7 @@ export default function ContactForm({ open, onClose, email }: { open: boolean; o
                   <div className="flex flex-col-reverse items-stretch gap-3 border-t border-[#D7E2EA]/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
                     <a
                       href={`mailto:${email}`}
-                      className="text-center text-sm text-[#9a9aa3] underline-offset-4 transition-colors hover:text-white hover:underline sm:text-left"
+                      className="text-center text-sm text-[#C3CDD6] underline-offset-4 transition-colors hover:text-white hover:underline sm:text-left"
                     >
                       or email me directly
                     </a>

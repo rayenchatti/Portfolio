@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
+import { hasWebGL } from './useStaticLayout'
 import { blackHole } from './blackHole'
 
 type ColorBendsProps = {
@@ -150,6 +151,11 @@ void main() {
 }
 `
 
+// Painted by the server, so the page opens in colour; the live ribbons fade in over it.
+// Without WebGL it simply stays.
+const STILL_RIBBONS =
+  'linear-gradient(112deg, transparent 18%, rgba(122,0,0,0.55) 30%, rgba(200,40,40,0.75) 36%, rgba(61,0,0,0.5) 43%, transparent 52%, transparent 66%, rgba(122,0,0,0.5) 78%, rgba(190,35,35,0.6) 84%, transparent 96%)'
+
 export default function ColorBends({
   className,
   style,
@@ -169,6 +175,7 @@ export default function ColorBends({
   bandWidth = 6,
 }: ColorBendsProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const stillRef = useRef<HTMLDivElement | null>(null)
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null)
   const rafRef = useRef<number | null>(null)
   const materialRef = useRef<THREE.ShaderMaterial | null>(null)
@@ -217,18 +224,37 @@ export default function ColorBends({
     const mesh = new THREE.Mesh(geometry, material)
     scene.add(mesh)
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: false,
-      powerPreference: 'high-performance',
-      alpha: true,
-    })
+    let renderer: THREE.WebGLRenderer
+    try {
+      if (!hasWebGL()) throw new Error('WebGL unavailable')
+      renderer = new THREE.WebGLRenderer({
+        antialias: false,
+        powerPreference: 'high-performance',
+        alpha: true,
+      })
+    } catch {
+      geometry.dispose()
+      material.dispose()
+      return
+    }
     rendererRef.current = renderer
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
     renderer.setClearColor(0x000000, transparent ? 0 : 1)
     renderer.domElement.style.width = '100%'
     renderer.domElement.style.height = '100%'
+    renderer.domElement.style.position = 'relative'
     renderer.domElement.style.display = 'block'
+    renderer.domElement.style.opacity = '0'
+    renderer.domElement.style.transition = 'opacity 1s ease'
     container.appendChild(renderer.domElement)
+
+    let shown = false
+    const reveal = () => {
+      if (shown) return
+      shown = true
+      renderer.domElement.style.opacity = '1'
+      if (stillRef.current) stillRef.current.style.opacity = '0'
+    }
 
     const clock = new THREE.Clock()
 
@@ -262,6 +288,7 @@ export default function ColorBends({
       ro.observe(container)
       resizeObserverRef.current = ro
       still()
+      reveal()
     }
 
     const loop = () => {
@@ -284,6 +311,7 @@ export default function ColorBends({
       cur.lerp(tgt, amt)
       ;(material.uniforms.uPointer.value as THREE.Vector2).copy(cur)
       renderer.render(scene, camera)
+      reveal()
     }
     if (!reduceMotion) rafRef.current = requestAnimationFrame(loop)
 
@@ -375,5 +403,14 @@ export default function ColorBends({
     }
   }, [])
 
-  return <div ref={containerRef} className={`w-full h-full relative overflow-hidden ${className ?? ''}`} style={style} />
+  return (
+    <div ref={containerRef} className={`w-full h-full relative overflow-hidden ${className ?? ''}`} style={style}>
+      <div
+        ref={stillRef}
+        aria-hidden
+        className="absolute inset-0 transition-opacity duration-1000"
+        style={{ background: STILL_RIBBONS }}
+      />
+    </div>
+  )
 }

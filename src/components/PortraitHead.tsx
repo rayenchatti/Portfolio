@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
-import { useReducedMotion } from 'framer-motion'
+import { useReducedMotion } from './useStaticLayout'
 import { Mesh, Program, Renderer, Texture, Triangle } from 'ogl'
 
 /* The hero portrait, alive: the head turns toward the cursor and the eyes follow it, with blinks
@@ -241,7 +241,11 @@ export default function PortraitHead({ src, alt }: { src: string; alt: string })
       renderer.render({ scene: mesh })
       if (canvas.style.opacity !== '1') {
         canvas.style.opacity = '1'
-        if (still) still.style.opacity = '0'
+        if (still) {
+          // Hidden only once the live portrait has fully faded in over it, so the face never dims
+          still.style.transition = 'opacity 0s linear 0.5s'
+          still.style.opacity = '0'
+        }
       }
     }
     raf = requestAnimationFrame(tick)
@@ -252,7 +256,7 @@ export default function PortraitHead({ src, alt }: { src: string; alt: string })
       ro.disconnect()
       io.disconnect()
       canvas.remove()
-      if (still) still.style.opacity = ''
+      if (still) still.style.cssText = ''
       gl.getExtension('WEBGL_lose_context')?.loseContext()
     }
   }, [src, reduceMotion])
@@ -264,7 +268,8 @@ export default function PortraitHead({ src, alt }: { src: string; alt: string })
         ref={img}
         src={src}
         alt={alt}
-        className="absolute inset-0 h-full w-full select-none object-contain transition-opacity duration-500"
+        fetchPriority="high"
+        className="absolute inset-0 h-full w-full select-none object-contain"
       />
     </div>
   )

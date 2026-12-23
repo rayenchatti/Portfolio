@@ -158,10 +158,14 @@ function KeyGrid({ cols, rows, pitchX, pitchZ, keySize }: { cols: number; rows: 
   return (
     <instancedMesh ref={keys} args={[undefined, undefined, cols * rows]}>
       <boxGeometry args={keySize} />
-      <meshStandardMaterial color="#1f1f23" metalness={0.4} roughness={0.5} />
+      <meshStandardMaterial color="#17171a" metalness={0.1} roughness={0.55} />
     </instancedMesh>
   )
 }
+
+/* ── Laptop materials: anodised graphite body, satin black keys and screen bezel ── */
+const BODY = { color: '#565962', metalness: 0.92, roughness: 0.32 }
+const EDGE = { color: '#9a9da6', metalness: 1, roughness: 0.25 }
 
 /* ── Floating laptop: lid opens on scroll, focus cards break out of its screen ── */
 const CARD_FLIGHTS: { to: [number, number, number]; rotY: number }[] = [
@@ -274,7 +278,7 @@ function Laptop({ progress, reduceMotion }: Pick<SceneProps, 'progress' | 'reduc
   const lastScreen = useRef('')
 
   useEffect(() => {
-    loadImage('/head-removebg-preview.png', (image) => {
+    loadImage('/portrait.webp', (image) => {
       avatar.current = image
       lastScreen.current = '' // repaint with the avatar in
     })
@@ -314,32 +318,47 @@ function Laptop({ progress, reduceMotion }: Pick<SceneProps, 'progress' | 'reduc
     <group ref={body} position={[0, 0.2, 0]}>
       {/* Base */}
       <RoundedBox args={[2.3, 0.07, 1.6]} radius={0.03} smoothness={4} position={[0, 0.035, 0]}>
-        <meshStandardMaterial color="#1a1a1d" metalness={0.85} roughness={0.22} />
+        <meshStandardMaterial {...BODY} />
       </RoundedBox>
       {/* Red light strip along the front edge */}
       <mesh position={[0, 0.035, 0.801]}>
         <planeGeometry args={[2.0, 0.014]} />
         <meshBasicMaterial color="#FF3B3B" toneMapped={false} />
       </mesh>
+      {/* Recessed keyboard bed, so the keys stand out from the metal */}
+      <mesh position={[0, 0.0712, -0.3]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[2.14, 0.71]} />
+        <meshStandardMaterial color="#0b0b0d" metalness={0.2} roughness={0.7} />
+      </mesh>
       <group position={[0, 0.08, -0.3]}>
         <KeyGrid cols={14} rows={5} pitchX={0.15} pitchZ={0.135} keySize={[0.125, 0.018, 0.11]} />
       </group>
-      <mesh position={[0, 0.071, 0.45]} rotation={[-Math.PI / 2, 0, 0]}>
+      {/* Trackpad: a bright chamfer with a smoother plate just inside it */}
+      <mesh position={[0, 0.0712, 0.43]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[0.812, 0.462]} />
+        <meshStandardMaterial {...EDGE} />
+      </mesh>
+      <mesh position={[0, 0.0724, 0.43]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[0.8, 0.45]} />
-        <meshStandardMaterial color="#232327" metalness={0.6} roughness={0.3} />
+        <meshStandardMaterial {...BODY} roughness={0.28} />
       </mesh>
 
       {/* Lid, hinged at the back edge */}
       <group ref={lid} position={[0, 0.07, -0.78]}>
         <RoundedBox args={[2.3, 1.5, 0.04]} radius={0.02} smoothness={4} position={[0, 0.75, 0]}>
-          <meshStandardMaterial color="#1a1a1d" metalness={0.85} roughness={0.22} />
+          <meshStandardMaterial {...BODY} />
         </RoundedBox>
         {/* Glowing logo on the back of the lid — faces up while the laptop is closed */}
         <mesh position={[0, 0.75, -0.022]} rotation={[0, Math.PI, 0]}>
           <planeGeometry args={[0.9, 0.9]} />
           <meshBasicMaterial map={badge} transparent toneMapped={false} depthWrite={false} />
         </mesh>
-        <mesh position={[0, 0.76, 0.021]}>
+        {/* Black glass bezel inside the metal rim */}
+        <mesh position={[0, 0.75, 0.0208]}>
+          <planeGeometry args={[2.25, 1.45]} />
+          <meshStandardMaterial color="#060607" metalness={0} roughness={0.25} />
+        </mesh>
+        <mesh position={[0, 0.76, 0.0225]}>
           <planeGeometry args={[2.16, 1.35]} />
           <meshBasicMaterial ref={screenMaterial} map={screen} toneMapped={false} />
         </mesh>
@@ -365,16 +384,20 @@ export default function DeskScene({ progress, active, reduceMotion }: DeskSceneP
     >
       {/* Studio reflections for the glossy, near-monochrome look — built locally, no HDR download */}
       <Environment resolution={256} frames={1}>
-        <Lightformer form="rect" intensity={2} position={[0, 6, -2]} rotation-x={Math.PI / 2} scale={[12, 4, 1]} />
+        <Lightformer form="rect" intensity={2} position={[3.5, 6, -2.5]} rotation-x={Math.PI / 2} scale={[4, 4, 1]} />
         <Lightformer form="rect" intensity={3} color="#FF3B3B" position={[-7, 2, 0]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} />
         <Lightformer form="rect" intensity={1.2} position={[7, 2, 2]} rotation-y={-Math.PI / 2} scale={[4, 1, 1]} />
         <Lightformer form="ring" intensity={1.5} position={[0, 2, 8]} scale={3} />
+        {/* Low softbox behind: what the flat deck mirrors back at the camera, fading across it */}
+        <Lightformer form="rect" intensity={2} position={[3, 3, -7]} target={[0, 0, 0]} scale={[7, 3.5, 1]} />
+        {/* Front fill, so the edges facing us never fall to black */}
+        <Lightformer form="rect" intensity={0.7} position={[2, 1.5, 7]} target={[0, 0, 0]} scale={[8, 3, 1]} />
       </Environment>
 
-      <ambientLight intensity={0.15} />
-      <directionalLight position={[3, 6, 4]} intensity={1.2} />
+      <ambientLight intensity={0.3} />
+      <directionalLight position={[3, 6, 4]} intensity={2} />
       <pointLight position={[-2.6, 1.6, -1.2]} intensity={10} distance={7} color="#FF3B3B" />
-      <pointLight position={[0, 1.8, -2.2]} intensity={6} distance={5} color="#FF3B3B" />
+      <pointLight position={[0, 1.8, -2.2]} intensity={2.5} distance={5} color="#FF3B3B" />
       <pointLight position={[0.6, 1.4, 2]} intensity={2} distance={4} color="#FFD6D6" />
 
       <CameraRig progress={progress} reduceMotion={reduceMotion} />

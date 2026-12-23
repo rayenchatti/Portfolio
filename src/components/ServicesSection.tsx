@@ -6,11 +6,12 @@ import {
   motion,
   useInView,
   useMotionTemplate,
-  useReducedMotion,
   useScroll,
   useTransform,
   type MotionValue,
 } from 'framer-motion'
+import SceneBoundary from './SceneBoundary'
+import { useStaticLayout } from './useStaticLayout'
 import RevealHeading from './RevealHeading'
 import Sparkle from './Sparkle'
 import { display, grotesk } from './fonts'
@@ -36,7 +37,7 @@ const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
 function CategoryType({ category, children }: { category: SkillCategory; children?: React.ReactNode }) {
   return (
     <>
-      <p className={`${grotesk.className} mb-3 text-[10px] uppercase tracking-[0.45em] text-[#D7E2EA]/50 sm:mb-4 sm:text-xs`}>
+      <p className={`${grotesk.className} mb-3 text-xs uppercase tracking-[0.45em] text-[#D7E2EA]/80 sm:mb-4 sm:text-xs`}>
         Skillset — {category.num} / {String(SKILL_COUNT).padStart(2, '0')}
       </p>
       <span
@@ -52,7 +53,7 @@ function CategoryType({ category, children }: { category: SkillCategory; childre
       >
         {category.name}
       </h3>
-      <span className={`${display.className} mt-3 block text-xs uppercase tracking-[0.35em] text-[#FF3B3B] sm:mt-4 sm:text-sm`}>
+      <span className={`${display.className} mt-3 block text-xs uppercase tracking-[0.35em] text-[#FF7A7A] sm:mt-4 sm:text-sm`}>
         ( {category.tags.length} skills )
       </span>
       {children}
@@ -94,7 +95,7 @@ function CategoryCaption({ category, index, progress }: { category: SkillCategor
   const listStart = inEnd - SKILL_SLOT * 0.04
 
   return (
-    <motion.div style={{ opacity, visibility, y, filter }} className="absolute inset-x-0 top-1/2 -translate-y-1/2">
+    <motion.div style={{ opacity, visibility, y, filter }} className="text-scrim absolute inset-x-0 top-1/2 -translate-y-1/2">
       <CategoryType category={category}>
         <ul
           className={`${grotesk.className} mt-5 grid grid-cols-2 gap-x-6 gap-y-2 text-sm font-light text-[#D7E2EA]/85 sm:mt-7 sm:text-lg`}
@@ -165,7 +166,9 @@ function SkillsStory() {
           style={{ opacity: sceneOpacity }}
           className="absolute inset-x-0 top-0 h-[58%] lg:inset-y-0 lg:left-[40%] lg:right-0 lg:h-full"
         >
-          <SkillsScene progress={progress} active={active} categories={SKILL_CATEGORIES} />
+          <SceneBoundary>
+            <SkillsScene progress={progress} active={active} categories={SKILL_CATEGORIES} />
+          </SceneBoundary>
         </motion.div>
 
         {/* Captions */}
@@ -180,7 +183,7 @@ function SkillsStory() {
           style={{ opacity: hudOpacity }}
           className="pointer-events-none absolute inset-x-5 bottom-6 flex items-end justify-between sm:inset-x-10 sm:bottom-10"
         >
-          <p className="font-mono text-xs tracking-[0.2em] text-[#D7E2EA]/50">
+          <p className="font-mono text-xs tracking-[0.2em] text-[#D7E2EA]/80">
             <motion.span className="text-2xl font-bold text-[#D7E2EA] sm:text-3xl">{counter}</motion.span>
             {' / '}
             {String(SKILL_COUNT).padStart(2, '0')}
@@ -203,7 +206,7 @@ function SkillsStory() {
   )
 }
 
-/* ── Reduced-motion fallback: the same typography, laid out statically ── */
+/* ── Fallback for reduced motion or no WebGL: the same typography, laid out statically ── */
 function SkillsList() {
   return (
     <div className="px-5 py-16 sm:px-8 sm:py-24 md:px-10 md:py-32">
@@ -231,10 +234,10 @@ function SkillsList() {
 }
 
 export default function ServicesSection() {
-  const reduceMotion = useReducedMotion()
+  const staticLayout = useStaticLayout()
   return (
     <section id="skills" className="relative w-full scroll-mt-10 text-[#D7E2EA]">
-      {reduceMotion ? <SkillsList /> : <SkillsStory />}
+      {staticLayout ? <SkillsList /> : <SkillsStory />}
     </section>
   )
 }
