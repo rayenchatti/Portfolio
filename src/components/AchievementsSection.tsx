@@ -62,6 +62,15 @@ const ACHIEVEMENTS: {
     tier: 'gold',
   },
   {
+    title: 'MICMINDS – Microsoft ISIMa Club Hackathon',
+    location: 'Mahdia, Tunisia',
+    result: '3rd Place',
+    mark: '3rd',
+    year: '2026',
+    project: 'Cybersecurity / CTF',
+    tier: 'bronze',
+  },
+  {
     title: 'HACK4UCAR 2026',
     location: 'Tunisia',
     result: 'Top 5 / 30 Teams',
@@ -78,15 +87,6 @@ const ACHIEVEMENTS: {
     year: '2025',
     project: 'Cybersecurity / CTF',
     tier: 'bronze',
-  },
-  {
-    title: 'Vecna Algorithm 2.0',
-    location: 'Sousse, Tunisia',
-    result: 'Participant',
-    mark: '2026',
-    year: '2026',
-    project: 'ScoutSmart',
-    tier: 'neutral',
   },
 ]
 
