@@ -2,6 +2,9 @@
 // If a custom domain is connected in Vercel, change it here.
 export const SITE_URL = 'https://rayenchatti.vercel.app'
 
+// The portfolio that followed this one. The hero links to it.
+export const NEW_SITE_URL = 'https://rayenchatti-night.vercel.app'
+
 // Structured data (schema.org) so search engines know this page is about a person,
 // and can tie it to the same person's LinkedIn and GitHub
 export const PERSON_JSON_LD = {

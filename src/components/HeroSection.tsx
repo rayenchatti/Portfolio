@@ -3,7 +3,8 @@
 import { useRef, useState } from 'react'
 import { motion, useScroll, useTransform } from 'framer-motion'
 import { useReducedMotion } from './useStaticLayout'
-import { ArrowRight, Download } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Download } from 'lucide-react'
+import { NEW_SITE_URL } from '@/app/site'
 import CvDialog from './CvDialog'
 import GlowRing from './GlowRing'
 import PortraitHead from './PortraitHead'
@@ -62,10 +63,21 @@ export default function HeroSection() {
           className="text-scrim flex w-full max-w-lg flex-col items-start gap-4 sm:gap-5 md:w-1/2"
           style={reduceMotion ? undefined : { y: copyY, opacity: copyOpacity }}
         >
-          <div className="hero-rise">
+          <div className="hero-rise flex flex-wrap items-center gap-x-4 gap-y-3">
             <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#C3CDD6] sm:text-sm">
               Portfolio
             </span>
+            {/* The area to tap is taller than the pill (46px), and the pill takes no extra height: nothing below it moves */}
+            <a
+              href={NEW_SITE_URL}
+              className="group relative -my-2 inline-flex h-8 items-center gap-1.5 rounded-full border border-[#FF3B3B]/45 bg-[#FF3B3B]/10 px-3.5 text-xs font-bold text-white transition-colors duration-300 before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] hover:border-[#FF3B3B] hover:bg-[#FF3B3B] sm:text-sm"
+            >
+              See my new portfolio
+              <ArrowUpRight
+                className="h-4 w-4 text-[#FF6B6B] transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white"
+                strokeWidth={2}
+              />
+            </a>
           </div>
 
           {/* Letters rise out of a mask one by one. CSS, not JS: the entrance starts with the first paint */}
@@ -127,7 +139,7 @@ export default function HeroSection() {
           <div className="hero-settle relative flex items-center justify-center">
             {/* Ambient halo blending into the animated background behind it */}
             <div
-              className="absolute h-[min(44vh,92vw)] w-[min(44vh,92vw)] rounded-full md:h-[min(70vh,40rem)] md:w-[min(70vh,40rem)] opacity-60 blur-[70px] mix-blend-screen"
+              className="pointer-events-none absolute h-[min(44vh,92vw)] w-[min(44vh,92vw)] rounded-full md:h-[min(70vh,40rem)] md:w-[min(70vh,40rem)] opacity-60 blur-[70px] mix-blend-screen"
               style={{
                 background: 'radial-gradient(circle, #FF2020 0%, #A00000 45%, rgba(160,0,0,0) 75%)',
               }}
